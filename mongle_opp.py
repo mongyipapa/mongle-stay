@@ -5,9 +5,25 @@ import time
 # =========================================================
 # [설정 영역] 숙소 Wi-Fi 및 집 앞 정류장 지도 링크
 # =========================================================
-WIFI_5G = "U+Net1825_5G"
-WIFI_24G = "U+Net1825"
-WIFI_PW = "42155551M#"
+# 비밀번호는 코드에 직접 쓰지 않고 Streamlit Cloud의 Secrets에 저장합니다.
+# (Streamlit Cloud > 앱 Settings > Secrets 에 아래처럼 입력)
+#   WIFI_PW = "여기에_와이파이_비밀번호"
+def get_secret(key, default=""):
+    try:
+        return st.secrets[key]
+    except Exception:
+        return default
+
+WIFI_5G = get_secret("WIFI_5G", "U+Net1825_5G")
+WIFI_24G = get_secret("WIFI_24G", "U+Net1825")
+WIFI_PW = get_secret("WIFI_PW", "")
+
+WIFI_NOPW = {
+    "한국어": "Wi-Fi 비밀번호는 체크인 안내 메시지를 확인하거나 호스트에게 문의해 주세요.",
+    "English": "Please check your check-in message for the Wi-Fi password, or ask your host.",
+    "日本語": "Wi-Fiのパスワードは、チェックイン案内メッセージをご確認いただくか、ホストにお問い合わせください。",
+    "中文": "Wi-Fi 密码请查看入住指引消息，或直接联系房东。",
+}
 
 STOP_CITY_URL = "https://naver.me/G6fKWAxD"  # 우신향병원 (08157 · 안암오거리/시내 방면)
 STOP_KU_URL = "https://naver.me/5K6ls48e"    # 우신향병원 (06176 · 고려대학교/복귀 방면)
@@ -1031,7 +1047,10 @@ elif st.session_state.active_tab == 1:
         st.code(WIFI_24G, language=None)
     with col2:
         st.caption(t['t3_wifi_pw'])
-        st.code(WIFI_PW, language=None)
+        if WIFI_PW:
+            st.code(WIFI_PW, language=None)
+        else:
+            st.caption(WIFI_NOPW[st.session_state.selected_lang])
 
     st.markdown(f"""
     <div class="info-card" style="margin-top: 14px;">
